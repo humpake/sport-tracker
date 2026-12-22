@@ -1,0 +1,23 @@
+# Sport tracker
+
+A personal sport tracker for the phone. It is a plain web app with no build step and no
+dependencies: whatever is in `public/` is the site. Entries never leave the phone; they live in
+the browser's local storage, with a backup file you can save and restore in Settings.
+
+- `npm start` serves the app on http://localhost:8080
+- `npm test` runs the tests
+- `npm run stamp` must be run after any change in `public/`, so phones pick up the new version
+
+## Layout
+
+- `public/js/core/` holds the rules: dates, sports, calories, streaks, stats and backups. It
+  doesn't touch the page, so an Android version can reuse it.
+- `public/js/store.js` saves through any object with `getItem` and `setItem`.
+- `public/js/views/` has one file per page.
+- `public/sw.js` keeps a copy of the app on the phone for offline use.
+
+The data belongs to the site's address. If the address changes, save a backup first and restore
+it at the new one.
+
+Calorie estimates use the [2024 Adult Compendium of Physical Activities](https://pacompendium.com).
+Icons are from Material Design Icons (Apache 2.0) and the typeface is Barlow (OFL).

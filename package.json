@@ -1,0 +1,10 @@
+{
+  "name": "sport-tracker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080 --directory public",
+    "stamp": "node scripts/stamp.mjs",
+    "test": "node --test"
+  }
+}
