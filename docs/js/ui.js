@@ -24,6 +24,24 @@ export function toast(message, action) {
   if (!action?.stay) timer = setTimeout(close, action ? 7000 : 4000);
 }
 
+/** Asks before something is deleted; runs `action` only if the person agrees. */
+export function confirmDelete(parent, { question, detail, label, action }) {
+  const dialog = document.createElement("dialog");
+  dialog.setAttribute("aria-labelledby", "ask");
+  dialog.innerHTML = html`<h2 id="ask">${question}</h2><p>${detail}</p>
+    <div class="pair"><button type="button" class="secondary" data-cancel autofocus>Cancel</button>
+      <button type="button" class="danger" data-confirm>${label}</button></div>`;
+  dialog.addEventListener("click", (e) => {
+    const agreed = e.target.closest("[data-confirm]");
+    // A tap on the dimmed area lands on the dialog element itself.
+    if (agreed || e.target === dialog || e.target.closest("[data-cancel]")) dialog.close();
+    if (agreed) action();
+  });
+  dialog.addEventListener("close", () => dialog.remove());
+  parent.append(dialog);
+  dialog.showModal();
+}
+
 /** A row of choices where exactly one is on, built from radio buttons. */
 export const choices = (name, legend, options, selected) => html`
   <fieldset class="choices">

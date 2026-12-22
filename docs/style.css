@@ -191,6 +191,12 @@ form > .live[data-pace] { color: var(--ink); font-size: 17px; }
 .confirm .secondary { background: var(--line); }
 .confirm .primary { min-height: 48px; }
 
+dialog { margin: auto; width: min(360px, calc(100vw - 32px)); padding: 20px; border: 0; border-radius: 16px; background: var(--raised); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+dialog p { margin: 6px 0 20px; color: var(--muted); overflow-wrap: anywhere; }
+dialog .secondary { background: var(--line); }
+.danger { width: 100%; min-height: 48px; border-radius: 14px; background: var(--sick); color: #2a0f13; font-weight: 600; }
+
 #toast { position: fixed; inset: auto 16px calc(var(--tabs) + var(--safe) + 84px); margin: 0 auto; max-width: 528px; display: none; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 500; z-index: 3; }
 #toast.open { display: flex; }
 #toast span { flex: 1; }

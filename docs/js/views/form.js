@@ -1,10 +1,10 @@
-import { isDate, today } from "../core/dates.js";
-import { number, pace, parseNumber } from "../core/format.js";
+import { fullDay, isDate, today } from "../core/dates.js";
+import { duration, number, pace, parseNumber } from "../core/format.js";
 import { estimateCalories, putSession, removeSession } from "../core/model.js";
-import { SPORTS, sportById } from "../core/sports.js";
+import { SPORTS, sportById, sportName } from "../core/sports.js";
 import { recordsSetBy } from "../core/stats.js";
 import { html } from "../html.js";
-import { backHeader, choices, icon, toast } from "../ui.js";
+import { backHeader, choices, confirmDelete, icon, toast } from "../ui.js";
 import { showMonthOf } from "./home.js";
 
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -123,10 +123,16 @@ export default {
         leave();
       });
     });
-    form.querySelector("[data-delete]")?.addEventListener("click", () => attempt(() => {
+    const remove = () => attempt(() => {
       store.update((s) => removeSession(s, old.id));
       toast("Activity deleted", { label: "Undo", run: () => attempt(() => store.update((s) => putSession(s, old))) });
       leave();
+    });
+    form.querySelector("[data-delete]")?.addEventListener("click", () => confirmDelete(root, {
+      question: "Delete this activity?",
+      detail: `${sportName(old)}, ${duration(old.durationSec)} on ${fullDay(old.date)}`,
+      label: "Delete",
+      action: remove,
     }));
     refresh();
   },
