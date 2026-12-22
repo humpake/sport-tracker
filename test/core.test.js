@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fromBackup, toBackup } from "../public/js/core/backup.js";
-import { addMonths, isDate, mondayOf, monthEnd, monthGrid } from "../public/js/core/dates.js";
-import { clock, duration, pace, parseNumber } from "../public/js/core/format.js";
-import { caloriesOf, emptyState, markDay, putSession, putWeight, setTarget, targetFor, weightOn } from "../public/js/core/model.js";
-import { streak, weighInDue, weekProgress } from "../public/js/core/progress.js";
-import { metFor, sportById } from "../public/js/core/sports.js";
-import { bestsBySport, buckets, bySport, periodRange, previousRange, recordsSetBy, totals } from "../public/js/core/stats.js";
-import { createStore } from "../public/js/store.js";
+import { fromBackup, toBackup } from "../docs/js/core/backup.js";
+import { addMonths, isDate, mondayOf, monthEnd, monthGrid } from "../docs/js/core/dates.js";
+import { clock, duration, pace, parseNumber } from "../docs/js/core/format.js";
+import { caloriesOf, emptyState, markDay, putSession, putWeight, setTarget, targetFor, weightOn } from "../docs/js/core/model.js";
+import { streak, weighInDue, weekProgress } from "../docs/js/core/progress.js";
+import { metFor, sportById } from "../docs/js/core/sports.js";
+import { bestsBySport, buckets, bySport, periodRange, previousRange, recordsSetBy, totals } from "../docs/js/core/stats.js";
+import { createStore } from "../docs/js/store.js";
 
 let n = 0;
 const session = (date, extra = {}) => ({

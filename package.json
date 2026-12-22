@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "python3 -m http.server 8080 --directory public",
+    "start": "python3 -m http.server 8080 --directory docs",
     "stamp": "node scripts/stamp.mjs",
     "test": "node --test"
   }

@@ -4,8 +4,8 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../public/", import.meta.url));
-const skip = new Set(["sw.js", "_headers", "robots.txt", "fonts/LICENSE.txt"]);
+const root = fileURLToPath(new URL("../docs/", import.meta.url));
+const skip = new Set(["sw.js", ".nojekyll", "robots.txt", "fonts/LICENSE.txt"]);
 
 export function stamped() {
   const files = readdirSync(root, { recursive: true, withFileTypes: true })
