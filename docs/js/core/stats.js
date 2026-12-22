@@ -133,3 +133,22 @@ export function recordsSetBy(session, sessions) {
     best.pace?.id === session.id && "fastest pace",
   ].filter(Boolean);
 }
+
+/** Calories burned in activities over a period, averaged over the days so far. */
+export function calorieSummary(sessions, weights, range, today) {
+  const perDay = new Map();
+  for (const s of inRange(sessions, range.from, range.to)) {
+    perDay.set(s.date, (perDay.get(s.date) ?? 0) + (caloriesOf(s, weights) ?? 0));
+  }
+  const total = [...perDay.values()].reduce((a, b) => a + b, 0);
+  const last = today < range.to ? today : range.to;
+  const days = Math.max(1, daysBetween(range.from, last) + 1);
+  const top = [...perDay].reduce((a, b) => (b[1] > (a?.[1] ?? 0) ? b : a), null);
+  return {
+    total,
+    days,
+    perDay: total / days,
+    perActiveDay: perDay.size ? total / perDay.size : 0,
+    top: top && { date: top[0], kcal: top[1] },
+  };
+}

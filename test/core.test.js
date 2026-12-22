@@ -3,10 +3,10 @@ import { test } from "node:test";
 import { fromBackup, toBackup } from "../docs/js/core/backup.js";
 import { addMonths, isDate, mondayOf, monthEnd, monthGrid } from "../docs/js/core/dates.js";
 import { clock, duration, pace, parseNumber } from "../docs/js/core/format.js";
-import { caloriesOf, emptyState, markDay, putSession, putWeight, setTarget, targetFor, weightOn } from "../docs/js/core/model.js";
+import { caloriesOf, emptyState, markDay, putSession, putWeight, restingRate, setTarget, targetFor, weightOn } from "../docs/js/core/model.js";
 import { streak, weighInDue, weekProgress } from "../docs/js/core/progress.js";
 import { metFor, sportById } from "../docs/js/core/sports.js";
-import { bestsBySport, buckets, bySport, periodRange, previousRange, recordsSetBy, totals } from "../docs/js/core/stats.js";
+import { bestsBySport, buckets, bySport, calorieSummary, periodRange, previousRange, recordsSetBy, totals } from "../docs/js/core/stats.js";
 import { createStore } from "../docs/js/store.js";
 
 let n = 0;
@@ -160,6 +160,7 @@ test("a backup restores exactly, and broken files are refused", () => {
   markDay(state, "2027-01-05", "holiday");
   setTarget(state, "2027-01-05", "hours", 4.5);
   state.settings.weighInDay = null;
+  state.profile = { heightCm: 180, birthYear: 1990, sex: null };
   assert.deepEqual(fromBackup(toBackup(state, "now")), state);
   assert.throws(() => fromBackup("hello"), /isn't a backup/);
   assert.throws(() => fromBackup("{}"), /isn't a backup/);
@@ -180,4 +181,30 @@ test("the store saves, sees other tabs' changes and never discards unreadable da
   const three = createStore(storage);
   assert.equal(three.damaged, true);
   assert.equal(data.get("sport-tracker-damaged"), "{oops");
+});
+
+test("resting metabolic rate follows Mifflin-St Jeor", () => {
+  const rate = (sex) => restingRate({ heightCm: 180, birthYear: 1987, sex }, 80, "2027-06-01");
+  assert.equal(rate("male"), 1730);
+  assert.equal(rate("female"), 1564);
+  assert.equal(rate(null), 1647);
+  assert.equal(restingRate({ heightCm: null, birthYear: 1987, sex: null }, 80, "2027-06-01"), null);
+  assert.equal(restingRate({ heightCm: 180, birthYear: 1987, sex: null }, undefined, "2027-06-01"), null);
+});
+
+test("calories per day count activities only, over the days so far", () => {
+  const list = [session("2027-01-04", { kcal: 300 }), session("2027-01-04", { kcal: 200 }), session("2027-01-06", { kcal: 100 })];
+  const range = periodRange("week", "2027-01-06", list, "2027-01-07");
+  assert.deepEqual(calorieSummary(list, [], range, "2027-01-07"),
+    { total: 600, days: 4, perDay: 150, perActiveDay: 300, top: { date: "2027-01-04", kcal: 500 } });
+  assert.equal(calorieSummary(list, [], range, "2027-02-01").perDay, 600 / 7);
+  assert.equal(calorieSummary([], [], range, "2027-01-07").top, null);
+});
+
+test("data saved by the first version still opens", () => {
+  const { profile, ...first } = emptyState();
+  putSession(first, session("2027-01-04"));
+  const state = createStore({ getItem: () => JSON.stringify(first), setItem() {} }).state;
+  assert.equal(state.sessions.length, 1);
+  assert.deepEqual(state.profile, profile);
 });

@@ -1,11 +1,12 @@
 import { daysBetween, fullDay, isDate, shortDay, today } from "../core/dates.js";
 import { number, parseNumber } from "../core/format.js";
-import { putWeight, removeWeight } from "../core/model.js";
+import { putWeight, removeWeight, restingRate } from "../core/model.js";
 import { html } from "../html.js";
-import { toast } from "../ui.js";
+import { choices, toast } from "../ui.js";
 
 const kg = (n) => `${number(n, 1)} kg`;
 let picked = null;
+let editing = false; // whether the details behind the metabolic rate are open
 
 function chart(weights) {
   const W = 360, H = 170, left = 34, right = 14, top = 12, bottom = 24;
@@ -32,6 +33,27 @@ function chart(weights) {
     </svg></section>`;
 }
 
+function metabolism(state) {
+  const { profile, weights } = state;
+  const rate = restingRate(profile, weights.at(-1)?.kg, today());
+  const known = profile.heightCm && profile.birthYear;
+  const about = [weights.length && kg(weights.at(-1).kg), known && `${number(profile.heightCm)} cm`, known && `born ${profile.birthYear}`, profile.sex]
+    .filter(Boolean).join(", ");
+  return html`<section class="group rate"><h2>Resting metabolic rate</h2>
+    ${rate && html`<p class="big"><b>${number(rate)}</b> kcal a day</p>
+      <p class="hint">About what your body uses in a day at rest, before any activity. A rough estimate from ${about}.</p>`}
+    ${!rate && html`<p class="hint">${known ? "Add your weight above to see the estimate." : "Add your height and birth year for a rough estimate of what your body uses at rest."}</p>`}
+    ${known && !editing ? html`<button type="button" class="secondary" data-edit>Adjust details</button>` : html`
+    <form novalidate class="inline" data-profile>
+      <label class="field">Height <span class="unit"><input name="height" id="height" inputmode="decimal" autocomplete="off" value="${profile.heightCm}"> cm</span></label>
+      <label class="field">Birth year <span class="unit"><input name="born" id="born" inputmode="numeric" maxlength="4" autocomplete="off" value="${profile.birthYear}"></span></label>
+      ${choices("sex", "Sex, used by the formula", [["male", "Male"], ["female", "Female"], ["", "Not set"]], profile.sex ?? "")}
+      <p class="hint">Not set uses the middle of the two, which can be about 80 kcal off.</p>
+      <p class="error" role="alert"></p>
+      <button class="secondary">Save details</button>
+    </form>`}</section>`;
+}
+
 export default {
   tab: "weight",
   render({ state }) {
@@ -43,18 +65,19 @@ export default {
       ${last && html`<section class="figures two"><div><b>${kg(last.kg)}</b><span>${fullDay(last.date)}</span></div>
         ${weights.length > 1 && html`<div><b>${change > 0 ? "+" : change < 0 ? "\u2212" : ""}${kg(Math.abs(change))}</b><span>since ${fullDay(weights[0].date)}</span></div>`}</section>`}
       ${weights.length > 1 && chart(weights)}
-      <form novalidate class="inline">
+      <form novalidate class="inline" data-weigh>
         <label class="field">Weight <span class="unit"><input name="kg" id="kg" inputmode="decimal" autocomplete="off" placeholder="${last ? number(last.kg, 1) : "0"}"> kg</span></label>
         <label class="field">Date <input type="date" name="date" id="weightdate" max="${today()}" value="${today()}"></label>
         <p class="error" role="alert"></p>
         <button class="primary">Save weight</button>
       </form>
+      ${metabolism(state)}
       ${last ? html`<section class="log"><h2>All entries</h2>${weights.toReversed().map((w) => html`
         <div class="row"><span class="grow">${fullDay(w.date)}</span><b>${kg(w.kg)}</b><button type="button" class="quiet" data-remove="${w.date}" aria-label="Delete ${fullDay(w.date)}">Delete</button></div>`)}</section>`
         : html`<p class="hint">Your weight is used to estimate calories, and shows here as a line once you have two entries.</p>`}`;
   },
   mount(root, { store, attempt, rerender }) {
-    const form = root.querySelector("form");
+    const form = root.querySelector("[data-weigh]");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const value = parseNumber(form.elements.kg.value);
@@ -67,6 +90,27 @@ export default {
         picked = null;
         store.update((state) => putWeight(state, date, value));
         toast("Weight saved");
+      });
+    });
+    root.querySelector("[data-edit]")?.addEventListener("click", () => {
+      editing = true;
+      rerender();
+    });
+    const details = root.querySelector("[data-profile]");
+    details?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const heightCm = parseNumber(details.elements.height.value);
+      const birthYear = parseNumber(details.elements.born.value);
+      const year = Number(today().slice(0, 4));
+      const wrong = !(heightCm >= 100 && heightCm <= 250) ? "Write your height in cm, such as 175."
+        : !(Number.isInteger(birthYear) && birthYear >= year - 110 && birthYear <= year - 10) ? "Write your birth year with four digits." : "";
+      details.querySelector(".error").textContent = wrong;
+      if (wrong) return;
+      attempt(() => {
+        const sex = details.elements.sex.value || null;
+        editing = false;
+        store.update((state) => { state.profile = { heightCm, birthYear, sex }; });
+        toast("Details saved");
       });
     });
     root.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => {

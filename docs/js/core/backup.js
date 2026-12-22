@@ -57,6 +57,10 @@ export function cleanState(data) {
   }
   if (isDate(weighInSkipped)) state.settings.weighInSkipped = weighInSkipped;
   if (isDate(lastBackup)) state.settings.lastBackup = lastBackup;
+  const { heightCm, birthYear, sex } = data.profile ?? {};
+  if (isPositive(heightCm)) state.profile.heightCm = heightCm;
+  if (Number.isInteger(birthYear) && birthYear > 1900) state.profile.birthYear = birthYear;
+  if (sex === "male" || sex === "female") state.profile.sex = sex;
   return state;
 }
 

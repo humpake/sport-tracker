@@ -1,6 +1,6 @@
-import { today } from "../core/dates.js";
+import { fullDay, today } from "../core/dates.js";
 import { duration, km, number } from "../core/format.js";
-import { bySport, buckets, inRange, periodRange, previousRange, shiftAnchor, totals } from "../core/stats.js";
+import { bySport, buckets, calorieSummary, inRange, periodRange, previousRange, shiftAnchor, totals } from "../core/stats.js";
 import { sportKey } from "../core/sports.js";
 import { html } from "../html.js";
 import { choices, icon } from "../ui.js";
@@ -8,7 +8,8 @@ import { choices, icon } from "../ui.js";
 const METRICS = {
   durationSec: { label: "Time", show: duration },
   distanceKm: { label: "Distance", show: km },
-  sessions: { label: "Activities", show: (n) => number(n) },
+  kcal: { label: "Calories", show: (n) => `${number(n)} kcal` },
+  sessions: { label: "Count", title: "Activities", show: (n) => number(n) },
 };
 const view = { kind: "month", anchor: today(), metric: "durationSec", sport: null, bar: null };
 
@@ -38,6 +39,7 @@ export default {
     const top = Math.max(...bars.map((b) => b[view.metric]));
     const picked = bars[view.bar];
     const whole = sports.reduce((n, s) => n + s[view.metric], 0);
+    const burned = calorieSummary(only(state.sessions), state.weights, range, now);
     const figure = (value, label, key, show) => html`<div><b>${value}</b><span>${label}</span>
       ${compare && html`<small>${delta(sum[key], past[key], show)}</small>`}</div>`;
 
@@ -57,14 +59,21 @@ export default {
       </section>
       ${compare && html`<p class="hint">Compared with ${before.partial ? `the same days of ${before.label}` : before.label}.</p>`}
       ${choices("metric", "Show", Object.entries(METRICS).map(([key, m]) => [key, m.label]), view.metric)}
-      <section class="chart" aria-label="${metric.label} over ${range.label}">
+      <section class="chart" aria-label="${metric.title ?? metric.label} over ${range.label}">
         <p class="readout">${picked ? html`${picked.title} <b>${metric.show(picked[view.metric])}</b>` : top > 0 ? "Tap a bar to see its value" : "Nothing logged here yet"}</p>
         <div class="bars">${bars.map((b, i) => html`<button type="button" data-bar="${i}" aria-pressed="${String(i === view.bar)}" aria-label="${b.title}: ${metric.show(b[view.metric])}">
           <span><i style="height:${top > 0 ? (b[view.metric] / top) * 100 : 0}%"></i></span><em>${b.label}</em></button>`)}</div>
       </section>
+      ${sum.sessions > 0 && html`<section class="facts"><h2>Calories burned in activities</h2>
+        ${burned.total > 0 ? html`<dl>
+          <div><dt>Average per day</dt><dd>${number(burned.perDay)} kcal</dd></div>
+          <div><dt>Average per active day</dt><dd>${number(burned.perActiveDay)} kcal</dd></div>
+          <div><dt>Most in a day<small>${fullDay(burned.top.date)}</small></dt><dd>${number(burned.top.kcal)} kcal</dd></div>
+          <div><dt>Total</dt><dd>${number(burned.total)} kcal</dd></div></dl>`
+          : html`<p class="hint">Add your weight on the Weight page to get estimates.</p>`}</section>`}
       ${sports.length > 0 && html`<section class="split"><h2>By sport</h2>${sports.map((s) => html`
         <button type="button" data-sport="${s.key}" aria-pressed="${String(s.key === view.sport)}">${icon(s.sport)}
-          <span class="grow"><b>${s.name}</b><small>${s.sessions} × in ${duration(s.durationSec)}${s.distanceKm > 0 && `, ${km(s.distanceKm)}`}</small>
+          <span class="grow"><b>${s.name}</b><small>${s.sessions} × in ${duration(s.durationSec)}${s.distanceKm > 0 && `, ${km(s.distanceKm)}`}${s.kcal > 0 && `, ${number(s.kcal)} kcal`}</small>
           <span class="share"><i style="width:${whole > 0 ? (s[view.metric] / whole) * 100 : 0}%"></i></span></span></button>`)}</section>
         <p class="hint">${view.sport ? "Tap the sport again to see all of them." : "Tap a sport to see only that one above."}</p>`}`;
   },

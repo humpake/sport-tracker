@@ -8,6 +8,7 @@ export const emptyState = () => ({
   days: {}, // date -> "sick" | "holiday"
   targets: [], // { from: Monday, type: "sessions" | "hours", value }, oldest first
   settings: { weighInDay: 0, weighInSkipped: null, lastBackup: null },
+  profile: { heightCm: null, birthYear: null, sex: null }, // sex: "male" | "female" | null
 });
 
 export const DEFAULT_TARGET = { type: "sessions", value: 3 };
@@ -75,3 +76,16 @@ export function estimateCalories(session, weights) {
 
 /** A typed-in number wins over the estimate. */
 export const caloriesOf = (session, weights) => session.kcal ?? estimateCalories(session, weights);
+
+const SEX_TERM = { male: 5, female: -161 };
+
+/**
+ * Resting energy use in kcal per day, by the Mifflin-St Jeor equation. Without a
+ * sex it uses the midpoint of the two. Null until weight, height and age are known.
+ */
+export function restingRate(profile, kg, today) {
+  if (!kg || !profile.heightCm || !profile.birthYear) return null;
+  const age = Number(today.slice(0, 4)) - profile.birthYear;
+  const term = SEX_TERM[profile.sex] ?? (SEX_TERM.male + SEX_TERM.female) / 2;
+  return Math.round(10 * kg + 6.25 * profile.heightCm - 5 * age + term);
+}

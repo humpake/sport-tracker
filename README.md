@@ -20,4 +20,5 @@ The data belongs to the site's address. If the address changes, save a backup fi
 it at the new one.
 
 Calorie estimates use the [2024 Adult Compendium of Physical Activities](https://pacompendium.com).
+The resting metabolic rate uses the Mifflin-St Jeor equation.
 Icons are from Material Design Icons (Apache 2.0) and the typeface is Barlow (OFL).

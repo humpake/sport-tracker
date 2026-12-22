@@ -170,7 +170,14 @@ form > .live[data-pace] { color: var(--ink); font-size: 17px; }
 .best { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .best small { grid-column: 1 / -1; }
 
+.facts dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.facts dt small { display: block; }
+.facts dd { font-weight: 600; white-space: nowrap; }
+
 /* Weight and settings */
+.rate { padding-top: 20px; border-top: 1px solid var(--line); }
+.rate .big { font-size: 18px; }
+.rate .big b { font-size: 28px; }
 .line { width: 100%; height: auto; display: block; margin-top: 8px; }
 .line line { stroke: var(--line); }
 .line polyline { fill: none; stroke: var(--ice); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
